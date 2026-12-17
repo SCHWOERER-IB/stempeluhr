@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Stempeluhr</title>
+<title>Zeit-Logbuch</title>
 <meta name="theme-color" content="#0a2540">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -17,109 +17,68 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:#061a2e;color:var(--ink);font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;display:flex;justify-content:center;align-items:center}
-main{position:relative;background:var(--bg);height:100dvh;width:min(100vw,calc(100dvh*9/19.5));display:flex;flex-direction:column;gap:1.6dvh;
+main{position:relative;background:var(--bg);height:100dvh;width:min(100vw,calc(100dvh*9/19.5));display:flex;flex-direction:column;gap:1.4dvh;
  padding:max(2.4dvh,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(2.4dvh,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));overflow:hidden}
 @media (max-width:600px){main{width:100vw}}
 @media (min-aspect-ratio:10/16){main{height:96dvh;width:calc(96dvh*9/19.5);border-radius:28px;box-shadow:0 0 0 1px #1d3d61,0 20px 60px #0008}}
 header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 h1{font-size:17px;font-weight:600;margin:0;color:var(--sky)}
-#sync{font-size:13px;color:var(--mut)}
+#sync{background:transparent;border:0;font:inherit;font-size:13px;padding:0;min-height:0;cursor:pointer;color:var(--mut)}
 #sync.warn{color:var(--pink)}
-#zustand{font-size:16px;color:var(--mut);margin:0}
-#dauer{font-size:min(10dvh,20vw);font-weight:300;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:2px 0 0}
-#jetzt{font-size:16px;color:var(--mut);margin:6px 0 0;min-height:1.4em;overflow-wrap:anywhere}
-.lauf #zustand{color:var(--sky)}
-.pause #zustand,.pause #dauer{color:var(--pink)}
-.kopf{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-#mic{flex:none;width:clamp(56px,9dvh,72px);height:clamp(56px,9dvh,72px);border-radius:50%;background:var(--card);border:2px solid var(--line);display:grid;place-items:center;padding:0}
-#mic svg{width:32px;height:32px;fill:var(--sky)}
+#uhr{font-size:min(8dvh,16vw);font-weight:300;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:0}
+#datum{font-size:15px;color:var(--mut);margin:2px 0 0}
+#text{width:100%;flex:none;height:clamp(96px,17dvh,170px);resize:none;font:inherit;font-size:19px;line-height:1.35;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px}
+#text:focus{outline:none;border-color:var(--sky)}
+#text::placeholder{color:#6f8aa6}
+.aktion{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:stretch}
+button{font:inherit;font-size:22px;font-weight:600;border:0;border-radius:18px;cursor:pointer;color:var(--bg);background:var(--sky);touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+button:disabled{opacity:.3;cursor:default}
+#mic{width:clamp(64px,10dvh,84px);height:clamp(64px,10dvh,84px);border-radius:50%;background:var(--card);border:2px solid var(--line);display:grid;place-items:center;padding:0}
+#mic svg{width:36px;height:36px;fill:var(--sky)}
 #mic.an{background:var(--pink);border-color:var(--pink)}
 #mic.an svg{fill:#fff}
-#mic[hidden]{display:none}
-#notiz{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink);margin:6px 0 0}
-#notiz[hidden]{display:none}
-#notiz span{flex:1;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#notizWeg{min-height:40px;min-width:40px;font-size:20px;background:transparent;color:var(--mut);padding:0}
-.mitte{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
-.felder{position:relative;display:flex;flex-direction:column;gap:1.4dvh}
-.felder .wahl{min-height:clamp(50px,9dvh,84px)}
-.wahl{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:18px;padding:4px 48px 4px 16px;min-height:clamp(50px,9dvh,84px);
- background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='14' viewBox='0 0 22 14'%3E%3Cpath d='M2 2l9 9 9-9' fill='none' stroke='%238fd3ff' stroke-width='3'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}
-.wahl small{display:block;font-size:13px;font-weight:400;color:var(--mut)}
-.wahl b{display:block;font-size:clamp(19px,2.7dvh,23px);font-weight:600;line-height:1.2}
-.wahl.auto b{color:#6f8aa6;font-weight:400}
-button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
-.knoepfe{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-button{font:inherit;font-size:22px;font-weight:600;border:0;border-radius:18px;cursor:pointer;color:var(--bg);background:var(--sky);touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.halten{position:relative;overflow:hidden;min-height:clamp(52px,8.5dvh,84px);line-height:1.15}
-.halten::before{content:"";position:absolute;inset:0;background:#0003;transform:scaleX(0);transform-origin:left}
-.halten.laeuft::before{transform:scaleX(1);transition:transform .6s linear}
-.halten span{position:relative}
-.halten small{display:block;font-size:13px;font-weight:400;opacity:.75}
-button:disabled{opacity:.28;cursor:default}
-#bStart{grid-column:1/-1;min-height:clamp(64px,11dvh,110px);font-size:28px}
-#bPause{background:#fff}
-#bStopp{background:var(--pink);color:#fff}
-#letzte{font-size:14px;color:var(--mut);margin:4px 0 0}#letzte:empty{display:none}
-#liste{position:absolute;inset:0;background:var(--bg);display:flex;flex-direction:column;z-index:5;border:2px solid var(--sky);border-radius:18px;padding:8px 8px 8px}
-#liste[hidden]{display:none}
-#liste header{margin:0 4px 6px 8px;align-items:center}
-#liste h2{font-size:17px;margin:0;color:var(--sky)}
-#zu{min-height:44px;font-size:16px;background:transparent;color:var(--sky);padding:0 6px}
-#optionen{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:8px}
-#optionen button{width:100%;min-height:54px;font-size:19px;text-align:left;padding:8px 14px;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:12px;line-height:1.2}
-#optionen button[aria-pressed=true]{background:var(--sky);color:var(--bg);border-color:var(--sky)}
-@media (prefers-reduced-motion:reduce){.halten.laeuft::before{transition-timing-function:steps(1,end)}}
+#bEintragen{min-height:clamp(64px,10dvh,84px)}
+#hinweis{font-size:14px;color:var(--mut);margin:0;min-height:1.3em}
+#hinweis.warn{color:var(--pink)}
+.verlauf{flex:1;min-height:0;display:flex;flex-direction:column}
+.verlauf h2{font-size:14px;font-weight:600;color:var(--mut);margin:0 0 6px;text-transform:uppercase;letter-spacing:.06em}
+#liste{list-style:none;margin:0;padding:0;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:6px}
+#liste li{display:grid;grid-template-columns:3.2em 1fr;gap:8px;font-size:15px;line-height:1.3;padding:8px 10px;background:var(--card);border-radius:10px}
+#liste li b{font-weight:600;color:var(--sky);font-variant-numeric:tabular-nums}
+#liste li span{overflow-wrap:anywhere}
+#liste li.offen b{color:var(--pink)}
+#liste li.tag{display:block;background:none;padding:6px 2px 0;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+#liste:empty::after{content:"Heute noch nichts eingetragen.";color:#6f8aa6;font-size:15px}
 #anmelden{position:absolute;inset:0;z-index:10;background:var(--bg);display:flex;flex-direction:column;justify-content:center;gap:16px;padding:24px}
 #anmelden[hidden]{display:none}
 #anmelden h2{font-size:34px;margin:0;color:var(--sky);font-weight:600}
 #bLogin{min-height:80px}
 #loginFehler{color:var(--pink);font-size:15px;overflow-wrap:anywhere}
-#sync{background:transparent;border:0;font:inherit;font-size:13px;padding:0;min-height:0;cursor:pointer;color:var(--mut)}
-#notizEingabe{width:100%;margin-top:8px;font:inherit;font-size:18px;color:var(--ink);background:var(--card);border:2px solid var(--sky);border-radius:14px;padding:12px 14px}
-#notizEingabe[hidden]{display:none}
 </style>
 </head>
 <body>
 <main>
   <section id="anmelden" hidden>
-    <h2>Stempeluhr</h2>
+    <h2>Zeit-Logbuch</h2>
     <p>Einmal mit deinem SCHWÖRER-Microsoft-Konto anmelden. Danach bleibt die App angemeldet.</p>
     <button id="bLogin">Anmelden</button>
     <p id="loginFehler"></p>
   </section>
-  <header><h1>Stempeluhr</h1><button id="sync">…</button></header>
+  <header><h1>Zeit-Logbuch</h1><button id="sync">…</button></header>
+  <div><p id="uhr">0:00</p><p id="datum"></p></div>
 
-  <section id="state">
-    <div class="kopf">
-      <div><p id="zustand">Nicht gestempelt</p><p id="dauer">0:00</p></div>
-      <button id="mic" aria-label="Notiz sprechen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg></button>
-    </div>
-    <p id="letzte"></p>
-    <input id="notizEingabe" type="text" hidden placeholder="Sprechen: Mikrofon auf der Tastatur" enterkeyhint="done" autocomplete="off">
-    <p id="notiz" hidden><span id="notizText"></span><button id="notizWeg" aria-label="Notiz löschen">×</button></p>
-  </section>
-
-  <div class="mitte"><div class="felder">
-    <button class="wahl" id="fKunde" aria-haspopup="dialog"><small>Kunde</small><b></b></button>
-    <button class="wahl" id="fProjekt" aria-haspopup="dialog"><small>Projekt</small><b></b></button>
-    <button class="wahl" id="fArt" aria-haspopup="dialog"><small>Was ich tue</small><b></b></button>
-    <section id="liste" role="dialog" aria-label="Projekt wählen" hidden>
-    <ul id="optionen"></ul>
-  </section>
-  </div></div>
-
-
-  <div class="knoepfe">
-    <button id="bStart" class="halten"><span>Start<small>gedrückt halten</small></span></button>
-    <button id="bPause" class="halten"><span>Pause</span></button>
-    <button id="bStopp" class="halten"><span>Stopp</span></button>
+  <textarea id="text" placeholder="Was machst du gerade? Tippen oder Mikrofon. Auch Nachträge, z. B. „gestern 14 bis 16 Uhr …“" aria-label="Eintrag"></textarea>
+  <div class="aktion">
+    <button id="mic" aria-label="Sprechen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg></button>
+    <button id="bEintragen" disabled>Eintragen</button>
   </div>
+  <p id="hinweis"></p>
 
-
+  <section class="verlauf"><h2>Logbuch</h2><ul id="liste"></ul></section>
 </main>
 
 <script src="msal-browser.min.js?v=4.30.0"></script>
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
