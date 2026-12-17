@@ -154,12 +154,12 @@ function stempeln(ereignis) {
   beruehrt = false; zeige(); senden();
 }
 
-// Gedrückt halten (0,9 s) zum Bestätigen
+// Gedrückt halten (0,6 s) zum Bestätigen
 function halten(btn, aktion) {
   let timer = null;
   const ab = () => {clearTimeout(timer); timer = null; btn.classList.remove('laeuft')};
   const an = e => {if (btn.disabled || timer) return; e.preventDefault(); btn.classList.add('laeuft');
-    timer = setTimeout(() => {ab(); if (navigator.vibrate) try {navigator.vibrate(40)} catch (_) {} aktion()}, 900)};
+    timer = setTimeout(() => {ab(); if (navigator.vibrate) try {navigator.vibrate(40)} catch (_) {} aktion()}, 600)};
   btn.addEventListener('pointerdown', an);
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(x => btn.addEventListener(x, ab));
   btn.addEventListener('keydown', e => {if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) an(e)});
