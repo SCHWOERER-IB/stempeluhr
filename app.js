@@ -80,9 +80,31 @@ async function senden() {
       offen.shift(); LS.set('st_offen', offen);
     }
     fehler = '';
+    setTimeout(abgleich, 500);
   } catch (err) {fehler = String(err.message || err); if (/404/.test(fehler)) {ziel = null; LS.set('st_ziel', null)} setTimeout(senden, 30000)}
   sendet = false; zeige();
 }
+
+// Abgleich mit SharePoint, damit Handy und Rechner denselben Stand zeigen
+let gleicht = false;
+async function abgleich() {
+  if (!msalApp || !konto || gleicht || !navigator.onLine) return;
+  gleicht = true;
+  try {
+    const z = await zielHolen();
+    const d = new Date(Date.now() - 2 * 864e5), ab = tag(d);
+    const r = await graph('/sites/' + z.site + '/lists/' + z.list + "/items?$expand=fields($select=Title,Datum,Uhrzeit,Kunde,Projekt,Art,Notiz,StempelID,Zeitpunkt)&$filter=fields/Datum ge '" + ab + "'&$top=500",
+      {headers: {Prefer: 'HonorNonIndexedQueriesWarningMayFailRandomly'}});
+    const fern = r.value.map(it => it.fields || {}).filter(f => f.StempelID && f.Zeitpunkt).map(f => ({
+      id: f.StempelID, ts: Date.parse(f.Zeitpunkt), tag: f.Datum, uhrzeit: f.Uhrzeit, ereignis: f.Title,
+      kunde: f.Kunde || '', projekt: f.Projekt || '', art: f.Art || '', notiz: f.Notiz || ''}));
+    const ids = new Set(fern.map(e => e.id));
+    events = [...fern, ...events.filter(e => !ids.has(e.id) && offen.some(o => o.id === e.id))];
+    LS.set('st_events', events); folge(); zeige();
+  } catch (e) {}
+  gleicht = false;
+}
+setInterval(abgleich, 30000);
 
 // ---------- Auswahlfelder ----------
 function setze(k, v) {w[k] = v; if (k === 'kunde') w.projekt = ''; LS.set('st_w3', w); beruehrt = true; felder(); zeige()}
@@ -181,7 +203,8 @@ $('sync').addEventListener('click', () => {if (fehler) $('letzte').textContent =
 function folge() {const z = zustand(); if (!beruehrt && z.st !== 'aus') {AUSWAHL.forEach(k => w[k] = z.akt[k] || ''); felder()}}
 felder(); folge(); zeige(); setInterval(zeige, 15000);
 addEventListener('online', senden);
-document.addEventListener('visibilitychange', () => {if (!document.hidden) {zeige(); senden()}});
+document.addEventListener('visibilitychange', () => {if (!document.hidden) {zeige(); senden().then(abgleich)}});
+addEventListener('focus', () => senden().then(abgleich));
 
 // Sprachnotiz: Spracherkennung des Browsers (Chrome, Safari); sonst Eingabefeld, dann das Mikrofon der Handytastatur nutzen
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -213,7 +236,7 @@ const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   konto = msalApp.getActiveAccount() || msalApp.getAllAccounts()[0] || null;
   if (konto) msalApp.setActiveAccount(konto);
   $('anmelden').hidden = !!konto; $('loginFehler').textContent = fehler;
-  zeige(); senden(); if (konto) auswahlLaden();
+  zeige(); if (konto) {await senden(); abgleich(); auswahlLaden()}
 })();
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
