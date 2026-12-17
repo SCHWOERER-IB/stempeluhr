@@ -183,11 +183,16 @@ felder(); folge(); zeige(); setInterval(zeige, 15000);
 addEventListener('online', senden);
 document.addEventListener('visibilitychange', () => {if (!document.hidden) {zeige(); senden()}});
 
-// Sprachnotiz (Spracherkennung des Browsers, wo vorhanden)
+// Sprachnotiz: Spracherkennung des Browsers (Chrome, Safari); sonst Eingabefeld, dann das Mikrofon der Handytastatur nutzen
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-if (SR) {
+{
   const mic = $('mic'); mic.hidden = false; let rec = null;
+  const ein = $('notizEingabe');
+  const uebernehmen = () => {w.notiz = ein.value.trim(); beruehrt = true; LS.set('st_w3', w); ein.hidden = true; mic.classList.remove('an'); felder(); zeige()};
+  ein.addEventListener('keydown', e => {if (e.key === 'Enter') {e.preventDefault(); ein.blur()}});
+  ein.addEventListener('blur', uebernehmen);
   mic.addEventListener('click', () => {
+    if (!SR) {ein.value = w.notiz || ''; ein.hidden = false; mic.classList.add('an'); ein.focus(); return}
     if (rec) {rec.stop(); return}
     rec = new SR(); rec.lang = 'de-DE'; rec.interimResults = true; rec.continuous = false;
     rec.onresult = ev => {w.notiz = Array.from(ev.results).map(r => r[0].transcript).join(' ').trim(); beruehrt = true; LS.set('st_w3', w); felder(); zeige()};

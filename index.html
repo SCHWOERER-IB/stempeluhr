@@ -75,6 +75,8 @@ button:disabled{opacity:.28;cursor:default}
 #bLogin{min-height:80px}
 #loginFehler{color:var(--pink);font-size:15px;overflow-wrap:anywhere}
 #sync{background:transparent;border:0;font:inherit;font-size:13px;padding:0;min-height:0;cursor:pointer;color:var(--mut)}
+#notizEingabe{width:100%;margin-top:8px;font:inherit;font-size:18px;color:var(--ink);background:var(--card);border:2px solid var(--sky);border-radius:14px;padding:12px 14px}
+#notizEingabe[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -93,6 +95,7 @@ button:disabled{opacity:.28;cursor:default}
       <button id="mic" aria-label="Notiz sprechen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg></button>
     </div>
     <p id="letzte"></p>
+    <input id="notizEingabe" type="text" hidden placeholder="Sprechen: Mikrofon auf der Tastatur" enterkeyhint="done" autocomplete="off">
     <p id="notiz" hidden><span id="notizText"></span><button id="notizWeg" aria-label="Notiz löschen">×</button></p>
   </section>
 
@@ -116,6 +119,6 @@ button:disabled{opacity:.28;cursor:default}
 </main>
 
 <script src="msal-browser.min.js?v=4.30.0"></script>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
