@@ -1,9 +1,9 @@
 // Stempeluhr – eigenständige Web-App, Stempel in die SharePoint-Liste „Stempel“ (SCHWÖRER - Intern)
-// ===== Einstellungen (nach der App-Registrierung in Entra eintragen) =====
+// ===== Einstellungen (App-Registrierung „Stempeluhr“ in Entra) =====
 const CONFIG = {
-  clientId: 'CLIENT_ID_EINTRAGEN',
-  tenantId: 'TENANT_ID_EINTRAGEN',
-  site: 'schwoerering.sharepoint.com:/sites/SITE_EINTRAGEN', // Host:/Pfad der Site SCHWÖRER - Intern
+  clientId: 'f6bd4a94-9539-4d9e-844d-824398e08485',
+  tenantId: '1563cefd-b24a-4083-9033-45a5bd1eefcf',
+  site: 'schwoerering.sharepoint.com:/sites/SchwrerIngenieure', // Host:/Pfad der Site SCHWÖRER - Intern
   liste: 'Stempel',
   auswahl: 'Stempel-Auswahl'
 };
