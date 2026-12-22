@@ -6,7 +6,8 @@ const CONFIG = {
   tenantId: '1563cefd-b24a-4083-9033-45a5bd1eefcf',
   site: 'schwoerering.sharepoint.com:/sites/SchwrerIngenieure', // Host:/Pfad der Site SCHWÖRER - Intern
   liste: 'Stempel',
-  auswahl: 'Stempel-Auswahl'
+  auswahl: 'Stempel-Auswahl',
+  ausgabe: 'Zeit-Logbuch.json' // Abzug der Liste in der Bibliothek „Dokumente“ derselben Site, wird von der Zeiterfassung eingelesen
 };
 // =========================================================================
 {
@@ -84,8 +85,28 @@ async function abgleich() {
     const ids = new Set(fern.map(e => e.id));
     events = [...fern, ...events.filter(e => !ids.has(e.id) && offen.some(o => o.id === e.id))];
     LS.set('st_events', events); zeige();
+    await ausgeben(z, r.value.map(it => it.id + ':' + (it.eTag || '')).join());
   } catch (e) {}
   gleicht = false;
+}
+
+// Abzug für die Zeiterfassung: die letzten 35 Tage der Liste als JSON-Datei, nur wenn sich etwas geändert hat
+async function ausgeben(z, stand) {
+  if (stand === LS.get('st_ausgabe', null)) return;
+  const ab = tag(new Date(Date.now() - 35 * 864e5));
+  let pfad = '/sites/' + z.site + '/lists/' + z.list + "/items?$expand=fields($select=Title,Datum,Uhrzeit,Kunde,Projekt,Art,Notiz,StempelID,Geraet)&$filter=fields/Datum ge '" + ab + "'&$top=500";
+  const eintraege = [];
+  while (pfad) {
+    const r = await graph(pfad, {headers: {Prefer: 'HonorNonIndexedQueriesWarningMayFailRandomly'}});
+    for (const it of r.value) {
+      const f = it.fields || {};
+      if (f.StempelID) eintraege.push({id: f.StempelID, datum: f.Datum, uhrzeit: f.Uhrzeit, ereignis: f.Title, notiz: [f.Kunde, f.Projekt, f.Art, f.Notiz].filter(Boolean).join(' · '), geraet: f.Geraet || ''});
+    }
+    pfad = (r['@odata.nextLink'] || '').replace('https://graph.microsoft.com/v1.0', '');
+  }
+  eintraege.sort((a, b) => (a.datum + a.uhrzeit < b.datum + b.uhrzeit ? -1 : 1));
+  await graph('/sites/' + z.site + '/drive/root:/' + encodeURIComponent(CONFIG.ausgabe) + ':/content', {method: 'PUT', body: JSON.stringify({stand: new Date().toISOString(), eintraege}, null, 1)});
+  LS.set('st_ausgabe', stand);
 }
 setInterval(abgleich, 30000);
 
